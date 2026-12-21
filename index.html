@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it" data-stile="morbido" data-tema="chiaro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>La mia giornata</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ebebee">
+<script>
+  // Stile e tema scelti prima del disegno, così la pagina non lampeggia.
+  (function () {
+    var r = document.documentElement, q = new URLSearchParams(location.search);
+    var stile = q.get('stile') || localStorage.getItem('dashboard-stile') || 'morbido';
+    var tema = q.get('tema') || localStorage.getItem('dashboard-tema') ||
+      (matchMedia('(prefers-color-scheme: dark)').matches ? 'scuro' : 'chiaro');
+    r.dataset.stile = stile; r.dataset.tema = tema;
+    if (!q.has('statico') && !matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('entra');
+  })();
+</script>
+<link rel="stylesheet" href="css/stile.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* stato iniziale dell'entrata, solo quando lo script la farà partire */
+  .entra [data-entra]{opacity:0;transform:translateY(12px)}
+</style>
+</head>
+<body>
+<div class="sfondo" aria-hidden="true">
+  <!-- luce di una finestra sul muro e ombra di una pianta: dà al vetro qualcosa da sfocare -->
+  <svg class="scena" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+    <g class="finestra">
+      <path d="M980 -40 L1260 -40 L1060 1040 L780 1040 Z"/>
+      <path d="M1300 -40 L1580 -40 L1380 1040 L1100 1040 Z"/>
+    </g>
+    <g class="pianta">
+      <path d="M1120 1040 C1110 900 1150 760 1230 640"/>
+      <ellipse cx="1250" cy="610" rx="110" ry="34" transform="rotate(-38 1250 610)"/>
+      <ellipse cx="1150" cy="720" rx="120" ry="36" transform="rotate(28 1150 720)"/>
+      <ellipse cx="1300" cy="760" rx="130" ry="38" transform="rotate(-18 1300 760)"/>
+      <ellipse cx="1080" cy="860" rx="120" ry="34" transform="rotate(-30 1080 860)"/>
+      <ellipse cx="1250" cy="900" rx="110" ry="32" transform="rotate(20 1250 900)"/>
+    </g>
+  </svg>
+</div>
+
+<div class="pagina">
+  <header class="barra">
+    <div class="marchio vetro" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg>
+    </div>
+
+    <nav class="schede vetro" aria-label="Sezioni">
+      <div class="schede-riga" id="schede">
+        <button data-vista="oggi" aria-current="page">Oggi</button>
+        <button data-vista="calendario">Calendario</button>
+        <button data-vista="pasti">Spesa e pasti</button>
+        <button data-vista="routine">Routine</button>
+        <button data-vista="allenamento">Allenamento</button>
+        <button data-vista="quaderno">Quaderno</button>
+        <button data-vista="soldi">Soldi</button>
+        <button data-vista="timer">Timer</button>
+      </div>
+      <div class="schede-riga schede-attiva" id="schede-attiva" aria-hidden="true"></div>
+    </nav>
+
+    <div class="spazio"></div>
+
+    <button class="chip vetro" id="timer" aria-label="Avvia concentrazione di 25 minuti">
+      <span class="tasto">
+        <svg class="giro" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5" fill="none" stroke="var(--traccia)" stroke-width="2"/><circle id="timer-arco" cx="14" cy="14" r="12.5" fill="none" stroke="var(--attivo)" stroke-width="2" stroke-linecap="round" stroke-dasharray="78.54" stroke-dashoffset="78.54"/></svg>
+        <svg class="icona" id="timer-icona" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>
+      </span>
+      <span class="etichetta-chip">Focus</span>
+      <span id="timer-tempo">25:00</span>
+    </button>
+
+    <div class="selettore vetro" role="group" aria-label="Stile">
+      <span class="cursore" id="cursore-stile"></span>
+      <button data-stile="morbido" aria-pressed="true">Morbido</button>
+      <button data-stile="vetro" aria-pressed="false">Vetro</button>
+    </div>
+
+    <button class="tondo vetro" id="tema" aria-label="Tema chiaro o scuro">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- ================= OGGI ================= -->
+    <section class="vista" id="vista-oggi">
+      <section class="carta vetro giornata" data-entra>
+        <div>
+          <h1 id="saluto">Ciao,<br>Gabriele</h1>
+          <p class="sotto"><span id="data-oggi"></span><span id="giorno-allenamento"></span></p>
+        </div>
+        <div class="riepilogo">
+          <svg class="anelli" id="anelli" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <div>
+            <div class="percentuale" id="percentuale">0%</div>
+            <p class="percentuale-sotto" id="percentuale-sotto">0 di 0 cose fatte oggi</p>
+            <ul class="legenda" id="legenda"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="settimana" id="settimana" aria-label="Questa settimana"></section>
+
+      <div class="griglia">
+        <section class="carta vetro c4" data-entra data-area="abitudini" id="carta-abitudini"></section>
+        <section class="carta vetro c4" data-entra data-area="allenamento" id="carta-allenamento"></section>
+        <section class="carta vetro c4" data-entra data-area="routine" id="carta-routine"></section>
+        <section class="carta vetro c7" data-entra id="carta-soldi"></section>
+        <section class="carta vetro c5" data-entra id="carta-libro"></section>
+      </div>
+
+      <footer class="fonti" id="fonti"></footer>
+    </section>
+
+    <!-- ================= ALTRE SEZIONI (arrivano nello step 3) ================= -->
+    <section class="vista" id="vista-altro" hidden>
+      <div class="carta vetro in-arrivo">
+        <h2 id="altro-titolo">Calendario</h2>
+        <p>Questa sezione arriva nel prossimo passo.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/anime.umd.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
