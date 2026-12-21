@@ -71,3 +71,23 @@ export function esempio(oggi = new Date()) {
     libri: { version: 1, libri, parole, letture: [{ id: 's1', libroId: 'l1', giorno: giorno(oggi, -1), minuti: 30 }] }
   };
 }
+
+// Eventi di calendario di esempio, già nel formato della dashboard (vedi calendario.js, normalizza)
+export function eventiEsempio(oggi = new Date()) {
+  const e = (id, giorni, h, m, durataMin, titolo, luogo = '') => {
+    const i = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + giorni, h, m);
+    return { id, titolo, luogo, tutto: false, inizio: i.getTime(), fine: i.getTime() + durataMin * 60000, link: '' };
+  };
+  const tutto = (id, giorni, titolo) => {
+    const i = new Date(oggi.getFullYear(), oggi.getMonth(), oggi.getDate() + giorni);
+    return { id, titolo, luogo: '', tutto: true, inizio: i.getTime(), fine: i.getTime() + 86400000, link: '' };
+  };
+  return [
+    e('a', 0, 9, 30, 60, 'Corso di inglese'), e('b', 0, 20, 30, 45, 'Chiamata progetto siti'),
+    e('c', 1, 10, 0, 90, 'Lezione di pianoforte'), e('d', 2, 18, 0, 90, 'Palestra · Giorno B', 'Palestra'),
+    tutto('e', 3, 'Vigilia di Natale'), tutto('f', 4, 'Natale'), e('g', 6, 11, 0, 60, 'Mercatino dei libri'),
+    e('h', -2, 18, 0, 90, 'Palestra · Giorno A', 'Palestra'), e('i', -5, 15, 0, 60, 'Dentista'),
+    e('j', 9, 19, 0, 120, 'Cena con gli amici'), e('k', 0, 7, 0, 30, 'Sveglia e colazione'),
+    e('l', 10, 9, 0, 60, 'Riunione siti'), e('m', 10, 14, 0, 60, 'Call cliente'), e('n', 10, 17, 0, 30, 'Commercialista'), e('o', 10, 19, 0, 60, 'Allenamento')
+  ];
+}

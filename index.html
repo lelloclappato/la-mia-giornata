@@ -110,12 +110,36 @@
       <div class="griglia">
         <section class="carta vetro c4" data-entra data-area="abitudini" id="carta-abitudini"></section>
         <section class="carta vetro c4" data-entra data-area="allenamento" id="carta-allenamento"></section>
-        <section class="carta vetro c4" data-entra data-area="routine" id="carta-routine"></section>
+        <div class="colonna c4">
+          <section class="carta vetro" data-entra data-area="impegni" id="carta-impegni"></section>
+          <section class="carta vetro" data-entra data-area="routine" id="carta-routine"></section>
+        </div>
         <section class="carta vetro c7" data-entra id="carta-soldi"></section>
         <section class="carta vetro c5" data-entra id="carta-libro"></section>
       </div>
 
       <footer class="fonti" id="fonti"></footer>
+    </section>
+
+    <!-- ================= CALENDARIO ================= -->
+    <section class="vista" id="vista-calendario" hidden>
+      <div class="cal-testa">
+        <h1 class="cal-titolo" id="cal-mese"></h1>
+        <div class="cal-comandi vetro">
+          <button class="tondo-piccolo" id="cal-prima" aria-label="Mese precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <button class="cal-oggi" id="cal-oggi">Oggi</button>
+          <button class="tondo-piccolo" id="cal-dopo" aria-label="Mese successivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="spazio"></div>
+        <div class="cal-stato" id="cal-stato"></div>
+      </div>
+      <div class="cal-corpo">
+        <div class="carta vetro cal-mese">
+          <div class="cal-nomi" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span></div>
+          <div class="cal-finestra"><div class="cal-griglia" id="cal-griglia" role="grid"></div></div>
+        </div>
+        <aside class="carta vetro cal-giorno" id="cal-giorno" aria-live="polite"></aside>
+      </div>
     </section>
 
     <!-- ================= ALTRE SEZIONI (arrivano nello step 3) ================= -->

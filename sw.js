@@ -15,6 +15,7 @@ const FILE = [
   './js/modello.js',
   './js/routine.js',
   './js/esempio.js',
+  './js/calendario.js',
   './js/sincro/google.js',
   './js/sincro/drive.js',
   './js/sincro/registro.js',

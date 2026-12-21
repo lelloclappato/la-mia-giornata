@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import * as M from '../js/modello.js';
 import * as Routine from '../js/routine.js';
 import * as R from '../js/sincro/registro.js';
-import { esempio } from '../js/esempio.js';
+import { esempio, eventiEsempio } from '../js/esempio.js';
+import * as Cal from '../js/calendario.js';
 import { APP } from '../js/fonti.js';
 
 let fatti = 0, falliti = 0;
@@ -121,6 +122,47 @@ prova('unione: la modifica su Drive più recente vince sul dato locale vecchio',
   const unito = R.unisci(R.pacchetto(reg, locale, app.schema), remoto);
   const d = R.ricostruisci(locale, unito.elementi, app.schema);
   assert.equal(M.abitudiniDelGiorno(d, oggi).find(x => x.nome === 'Acqua').fatta, true);
+});
+
+prova('calendario: evento di Google con ora e tutto il giorno', () => {
+  const a = Cal.normalizza({ id: 'x', summary: 'Dentista', location: 'Via Roma 1', start: { dateTime: '2026-12-21T09:30:00+01:00' }, end: { dateTime: '2026-12-21T10:15:00+01:00' } });
+  assert.equal(a.tutto, false);
+  assert.equal(a.fine - a.inizio, 45 * 60000);
+  assert.equal(a.luogo, 'Via Roma 1');
+  const b = Cal.normalizza({ id: 'y', start: { date: '2026-12-24' }, end: { date: '2026-12-26' } });
+  assert.equal(b.tutto, true);
+  assert.equal(b.titolo, '(senza titolo)');
+  assert.equal(new Date(b.inizio).getDate(), 24);
+  assert.equal(Cal.normalizza({ id: 'z', status: 'cancelled', start: { date: '2026-12-24' } }), null);
+});
+prova('calendario: eventi del giorno, prima quelli di tutto il giorno, evento di due giorni su entrambi', () => {
+  const ev = eventiEsempio(oggi);
+  const g = Cal.delGiorno(ev, oggi);
+  assert.ok(g.length >= 3);
+  for (let i = 1; i < g.length; i++) if (!g[i].tutto && !g[i - 1].tutto) assert.ok(g[i].inizio >= g[i - 1].inizio);
+  const lungo = { id: 'l', titolo: 'Ferie', tutto: true, inizio: new Date(2026, 11, 24).getTime(), fine: new Date(2026, 11, 26).getTime() };
+  assert.equal(Cal.delGiorno([lungo], new Date(2026, 11, 24, 12)).length, 1);
+  assert.equal(Cal.delGiorno([lungo], new Date(2026, 11, 25, 12)).length, 1);
+  assert.equal(Cal.delGiorno([lungo], new Date(2026, 11, 26, 12)).length, 0); // la fine è esclusa
+});
+prova('calendario: prossimi impegni (quelli finiti no, al massimo 3, entro 7 giorni)', () => {
+  const t = new Date(2026, 11, 21, 10, 0);
+  const e = (id, g, h, min = 60) => ({ id, titolo: id, tutto: false, inizio: new Date(2026, 11, g, h).getTime(), fine: new Date(2026, 11, g, h).getTime() + min * 60000 });
+  const lista = [e('finito', 21, 8), e('in corso', 21, 9, 120), e('dopo', 21, 15), e('domani', 22, 9), e('lontano', 30, 9), e('quarto', 23, 9)];
+  const p = Cal.prossimi(lista, t);
+  assert.deepEqual(p.map(x => x.id), ['in corso', 'dopo', 'domani']);
+  assert.ok(!Cal.prossimi(lista, t, 10).some(x => x.id === 'lontano'));
+});
+prova('calendario: la copia sostituisce solo l\'intervallo letto', () => {
+  const ora = Date.now();
+  const v = { eventi: [{ id: 'fuori', inizio: ora - 40 * 86400000, fine: ora - 40 * 86400000 + 3600000 }, { id: 'dentro-vecchio', inizio: ora, fine: ora + 3600000 }] };
+  const c = Cal.aggiornaCopia(v, ora - 86400000, ora + 86400000, [{ id: 'dentro-nuovo', inizio: ora, fine: ora + 3600000 }]);
+  assert.deepEqual(c.eventi.map(x => x.id).sort(), ['dentro-nuovo', 'fuori']);
+  const vecchissimo = { eventi: [{ id: 'anno scorso', inizio: ora - 200 * 86400000, fine: ora - 200 * 86400000 + 1 }] };
+  assert.equal(Cal.aggiornaCopia(vecchissimo, ora, ora + 1, []).eventi.length, 0);
+});
+prova('calendario: link per un nuovo evento con data e ora', () => {
+  assert.equal(Cal.linkNuovo(new Date(2026, 0, 5)), 'https://calendar.google.com/calendar/r/eventedit?dates=20260105T090000/20260105T100000');
 });
 
 console.log(`\n${fatti} ok, ${falliti} non riuscite`);
