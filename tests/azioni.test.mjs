@@ -6,6 +6,7 @@ import * as M from '../js/modello.js';
 import * as Routine from '../js/routine.js';
 import * as Studio from '../js/studio.js';
 import * as T from '../js/timer.js';
+import * as V from '../js/visioni.js';
 import * as Spesa from '../js/spesa.js';
 import { completa, passiDa, STUDIO_BASE } from '../js/formato.js';
 import { esempio, archivioEsempio } from '../js/esempio.js';
@@ -193,6 +194,23 @@ prova('spesa: più cose insieme, niente doppioni, i decimali non si spezzano', (
   assert.equal(Spesa.aggiungi(d, 'latte', uid), 1); assert.equal(d.spesa.length, 4);
   d.spesa = [];
   assert.deepEqual(Spesa.suggerite(d), ['Latte']); // comprato due volte
+});
+
+/* ---------- Sto guardando ---------- */
+prova('visioni: link puliti, quelli pericolosi o sbagliati rifiutati', () => {
+  assert.equal(V.pulisciLink(' www.sito.it/anime/x '), 'https://www.sito.it/anime/x');
+  assert.equal(V.pulisciLink(''), '');
+  for (const x of ['javascript:alert(1)', 'javascript://a.it/%0aalert(1)', 'data:text/html,x', 'due parole', 'ciao', 'ftp://a.it/x']) assert.equal(V.pulisciLink(x), null, x);
+});
+prova('visioni: titolo proposto dal link', () => {
+  const casi = { 'https://a.it/anime/12-one-piece': 'One piece', 'https://a.it/anime/5678-frieren/98765': 'Frieren', 'https://a.it/play/naruto-episodio-12': 'Naruto', 'https://a.it/watch/123': '', 'https://a.it/': '', 'non un link': '' };
+  for (const [l, t] of Object.entries(casi)) assert.equal(V.titoloDaLink(l), t, l);
+});
+prova('visioni: un episodio in più, all’ultimo passa tra i finiti, il film subito', () => {
+  const d = completa({ versione: 2, visioni: [{ id: 'a', tipo: 'anime', stato: 'guardo', episodio: 10, episodi: 12 }, { id: 'f', tipo: 'film', stato: 'guardo' }, { id: 's', tipo: 'serie', stato: 'guardo', episodio: 0, episodi: 0 }] });
+  assert.equal(V.vistoUnAltro(d, 'a'), false); assert.equal(V.vistoUnAltro(d, 'a'), true); assert.equal(V.vistoUnAltro(d, 'f'), true); assert.equal(V.vistoUnAltro(d, 's'), false);
+  assert.deepEqual(d.visioni.map(v => [v.stato, v.episodio]), [['finito', 12], ['finito', undefined], ['guardo', 1]]);
+  assert.deepEqual(completa({ versione: 2 }).visioni, []); // archivi salvati prima di questa carta
 });
 
 console.log(`\n${fatti} ok, ${falliti} non riuscite`);

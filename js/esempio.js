@@ -136,6 +136,11 @@ export function archivioEsempio(oggi = new Date()) {
       [giorno(oggi, 1)]: { pranzo: 'Pasta al tonno', cena: 'Uova e verdure' },
       [giorno(oggi, -7)]: { colazione: 'Pane e uova', pranzo: 'Riso e ceci', cena: 'Salmone' }
     },
+    visioni: [
+      { id: 'g1', titolo: 'Frieren', link: 'https://example.com/anime/frieren', tipo: 'anime', stato: 'guardo', stagione: 1, episodio: 12, episodi: 28, aggiornato: 3 },
+      { id: 'g2', titolo: 'Interstellar', link: 'https://example.com/film/interstellar', tipo: 'film', stato: 'guardo', stagione: 0, episodio: 0, episodi: 0, aggiornato: 2 },
+      { id: 'g3', titolo: 'Dark', link: '', tipo: 'serie', stato: 'vedere', stagione: 0, episodio: 0, episodi: 26, aggiornato: 1 }
+    ],
     note: [
       { id: 'n1', titolo: 'Idee per i siti', testo: 'Una pagina sola per i ristoranti.\nMenu leggibile dal telefono, prenotazione con un tocco.', fissata: true, creata: 1, modificata: Date.now() - 3600000 },
       { id: 'n2', titolo: 'Libri da cercare', testo: 'Le città invisibili\nIl deserto dei tartari', fissata: false, creata: 2, modificata: Date.now() - 90000000 }

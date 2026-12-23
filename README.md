@@ -13,7 +13,7 @@ La dashboard legge e modifica i dati delle altre app (tutte su lelloclappato.git
 | Allenamento | Hexis | `rvg-coaching-v1` | `rvg-coaching.json` |
 | Soldi | Le mie finanze | `finanze-personali-data` | `finanze.json` |
 | In lettura | I miei libri | `libri-app-v1` | `libri.json` |
-| Routine, studio, spesa, pasti, note | la dashboard | `giornata-v1` | `giornata.json` |
+| Routine, studio, spesa, pasti, note, cosa guardo | la dashboard | `giornata-v1` | `giornata.json` |
 
 Come si scrive senza perdere niente:
 
@@ -34,7 +34,7 @@ Se un'app cambia il formato dei dati, lo schema della sincronizzazione o una reg
 - `js/nucleo.js`: pezzi comuni (righe con la spunta, avvisi, fogli, movimento con Anime.js 5.0.1 in `vendor/`)
 - `js/fonti.js`, `js/modello.js`, `js/azioni.js`: i dati delle app, i calcoli, le modifiche
 - `js/archivio.js`, `js/formato.js`: i dati della dashboard e il loro formato
-- `js/routine.js`, `js/studio.js`, `js/timer.js`, `js/spesa.js`: le regole di ogni sezione, senza pagina
+- `js/routine.js`, `js/studio.js`, `js/timer.js`, `js/spesa.js`, `js/visioni.js`: le regole di ogni sezione, senza pagina
 - `js/notifiche-abitudini.js`: dice al server delle notifiche cosa hai già spuntato da qui
 - `js/esempio.js`: dati di esempio (apri la pagina con `?esempio`)
 

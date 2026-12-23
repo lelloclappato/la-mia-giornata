@@ -9,6 +9,7 @@ import { APP } from '../fonti.js';
 import { aggiornaNotifiche } from '../notifiche-abitudini.js';
 import { apriMovimento } from './soldi.js';
 import { calendarioUsato } from './calendario.js';
+import { cartaVisioni, azioniVisioni } from './visioni.js';
 
 const conta = v => `${v.filter(x => x.fatta).length}/${v.length}`;
 
@@ -94,7 +95,7 @@ function cartaLibro() {
       <form class="pagina-libro" data-fragile data-az="pagina" data-id="${esc(l.id)}"><label>Pagina <input name="pagina" type="text" inputmode="numeric" value="${l.pagina}" aria-label="Pagina a cui sei arrivato"></label>${l.pagine ? `<span>di ${l.pagine}</span>` : ''}<button class="bottone piccolo">Segna</button></form>
       ${extra ? `<p>${esc(extra)}</p>` : ''}</div></div>`;
 }
-const CARTE = { abitudini: cartaAbitudini, allenamento: cartaAllenamento, routine: cartaRoutine, impegni: cartaImpegni, studio: cartaStudio, pasti: cartaPasti, soldi: cartaSoldi, libro: cartaLibro };
+const CARTE = { abitudini: cartaAbitudini, allenamento: cartaAllenamento, routine: cartaRoutine, impegni: cartaImpegni, studio: cartaStudio, pasti: cartaPasti, soldi: cartaSoldi, visioni: cartaVisioni, libro: cartaLibro };
 
 /* ---------- Azioni ---------- */
 // Dopo una spunta la riga si aggiorna al suo posto, così l'animazione non si interrompe.
@@ -119,6 +120,7 @@ function valoreAbitudine(li, id, calcola) {
 function monta() {
   const el = $('#vista-oggi');
   ascoltaAzioni(el, {
+    ...azioniVisioni,
     abitudine(li) {
       const { ok, annulla, h } = valoreAbitudine(li, li.dataset.id, x => (x.fatta ? 0 : x.obiettivo));
       // con le quantità un tocco cambia il numero segnato: si può tornare indietro

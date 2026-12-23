@@ -38,6 +38,8 @@ const FILE = [
   './js/viste/routine.js',
   './js/viste/soldi.js',
   './js/viste/studio.js',
+  './js/viste/visioni.js',
+  './js/visioni.js',
   './vendor/anime.umd.min.js',
   './fonts/fraunces-latin-600.woff2',
   './fonts/plus-jakarta-sans-latin-variabile.woff2'

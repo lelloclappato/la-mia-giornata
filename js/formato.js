@@ -36,7 +36,7 @@ export function completa(d) {
     fatte,
     studio: { ...STUDIO_BASE, ...mappa(d.studio) },
     materie: elenco(d.materie), compiti: elenco(d.compiti), sessioni: elenco(d.sessioni), esami: elenco(d.esami),
-    carte: elenco(d.carte), pensieri: elenco(d.pensieri), spesa: elenco(d.spesa), note: elenco(d.note),
+    carte: elenco(d.carte), pensieri: elenco(d.pensieri), spesa: elenco(d.spesa), note: elenco(d.note), visioni: elenco(d.visioni),
     abituali: mappa(d.abituali), pasti: mappa(d.pasti)
   };
 }

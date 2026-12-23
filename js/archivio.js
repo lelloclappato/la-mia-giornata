@@ -1,4 +1,4 @@
-// L'ARCHIVIO: i dati che appartengono alla dashboard (routine, studio, spesa, pasti, quaderno).
+// L'ARCHIVIO: i dati che appartengono alla dashboard (routine, studio, spesa, pasti, quaderno, visioni).
 // Si salvano in questo browser sotto "giornata-v1" e, se sei collegato a Google, si sincronizzano
 // come le altre app: file giornata.json nella stessa cartella nascosta di Drive.
 //
@@ -15,7 +15,9 @@
 //   spesa:     [{ id, testo, preso, creato }],
 //   abituali:  { "latte": { testo, volte } },
 //   pasti:     { "AAAA-MM-GG": { colazione, pranzo, cena, spuntino } },
-//   note:      [{ id, titolo, testo, fissata, creata, modificata }] }
+//   note:      [{ id, titolo, testo, fissata, creata, modificata }],
+//   visioni:   [{ id, titolo, link, tipo: 'anime' | 'serie' | 'film' | 'altro', stato: 'guardo' | 'vedere' | 'finito',
+//                 stagione, episodio, episodi (0 = non indicato), aggiornato }] }
 import { modoEsempio } from './nucleo.js';
 import { creaSincro } from './sincro/sincro.js';
 import { accesso, GOOGLE_CLIENT_ID } from './fonti.js';
@@ -25,7 +27,7 @@ import { completa } from './formato.js';
 export const CHIAVE = 'giornata-v1';
 const SCHEMA = {
   raccolte: [
-    ...['routine', 'materie', 'compiti', 'sessioni', 'esami', 'carte', 'pensieri', 'spesa', 'note'].map(percorso => ({ percorso, chiave: x => x.id })),
+    ...['routine', 'materie', 'compiti', 'sessioni', 'esami', 'carte', 'pensieri', 'spesa', 'note', 'visioni'].map(percorso => ({ percorso, chiave: x => x.id })),
     ...['fatte', 'abituali', 'pasti'].map(percorso => ({ percorso, mappa: true }))
   ],
   singoli: ['studio']
