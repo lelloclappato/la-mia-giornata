@@ -13,7 +13,8 @@ export const euroCent = n => Number(n || 0).toLocaleString('it-IT', { minimumFra
 // (da js/calcoli.js dell'app) obiettivo base: 1 per le spunte, target per le quantità
 const obiettivo = h => (h.type === 'check' ? 1 : Number(h.target) || 1);
 const valore = (d, id, k) => Number((d.logs[k] && d.logs[k][id]) || 0);
-const fatta = (d, h, k) => valore(d, h.id, k) >= obiettivo(h) - 1e-9;
+export const abitudineFatta = (d, h, k) => valore(d, h.id, k) >= obiettivo(h) - 1e-9;
+const fatta = abitudineFatta;
 const prevista = (h, giorno) => Array.isArray(h.days) && h.days.includes(giorno.getDay()) && chiaveGiorno(giorno) >= (h.created || '0000');
 
 function serie(d, h, oggi) {
@@ -28,6 +29,23 @@ function serie(d, h, oggi) {
   return n;
 }
 
+// Quantità da recuperare oggi (h.recupero: 'giorno' o 'accumula'), al massimo quanto l'obiettivo normale
+export function recupero(d, h, giorno) {
+  if (h.type !== 'qty' || !['giorno', 'accumula'].includes(h.recupero)) return 0;
+  const k = chiaveGiorno(giorno), target = Number(h.target) || 0;
+  const da = h.recuperoDal && h.recuperoDal > h.created ? h.recuperoDal : h.created;
+  if (!da || !prevista(h, giorno)) return 0;
+  const [a, m, g] = da.split('-').map(Number);
+  let debito = 0;
+  for (let x = new Date(a, m - 1, g); chiaveGiorno(x) < k; x = piuGiorni(x, 1)) {
+    if (!prevista(h, x)) continue;
+    const v = valore(d, h.id, chiaveGiorno(x)), manca = Math.max(0, target - v);
+    const pagato = Math.min(Math.max(0, v - target), Math.min(debito, target));
+    debito = Math.round((h.recupero === 'giorno' ? manca : debito - pagato + manca) * 100) / 100;
+  }
+  return Math.min(debito, target);
+}
+
 export function abitudiniDelGiorno(d, oggi) {
   if (!d) return null;
   const k = chiaveGiorno(oggi);
@@ -35,14 +53,16 @@ export function abitudiniDelGiorno(d, oggi) {
     const v = valore(d, h.id, k);
     const ob = obiettivo(h);
     const quantita = h.type === 'qty';
+    const totale = ob + recupero(d, h, oggi);
     const s = serie(d, h, oggi);
     return {
       id: h.id,
       nome: h.name,
       fatta: fatta(d, h, k),
       quantita,
-      quota: quantita ? Math.min(v / ob, 1) : null,
-      dettaglio: quantita ? `${numero(v)} di ${numero(ob)} ${h.unit || ''}`.trim() : s >= 2 ? `${s} giorni di fila` : '',
+      valore: v, obiettivo: ob, passo: Number(h.step) || 1,
+      quota: quantita ? Math.min(v / totale, 1) : null,
+      dettaglio: quantita ? `${numero(v)} di ${numero(totale)} ${h.unit || ''}`.trim() : s >= 2 ? `${s} giorni di fila` : '',
       ora: h.notifica && h.notifica.ora ? h.notifica.ora : ''
     };
   });
@@ -75,37 +95,56 @@ function descriviVoce(voce) {
   return parti.join(' · ');
 }
 
-export function allenamentoDiOggi(d) {
+const perGiorno = (programma, settimana) => {
+  const m = new Map();
+  for (const v of programma) if (v.settimana === settimana) {
+    if (!m.has(v.giorno)) m.set(v.giorno, { giorno: v.giorno, nome: v.nomeGiorno || `Giorno ${v.giorno}`, voci: [] });
+    m.get(v.giorno).voci.push(v);
+  }
+  return [...m.values()].sort((a, b) => a.giorno - b.giorno).map(g => ({ ...g, voci: g.voci.sort((a, b) => a.ordine - b.ordine), completo: g.voci.every(voceChiusa) }));
+};
+const primaDi = (a, b) => a.settimana - b.settimana || a.giorno - b.giorno || a.ordine - b.ordine;
+
+// La settimana aperta: la prima con un giorno non finito, altrimenti l'ultima. Con tutti i suoi giorni.
+// quale = una settimana precisa da mostrare al suo posto.
+export function settimanaAllenamento(d, quale = null) {
   if (!d || !d.programma.length) return null;
   const programma = d.programma.filter(v => v && Array.isArray(v.serie));
   const settimane = [...new Set(programma.map(v => v.settimana))].sort((a, b) => a - b);
-  const giorniDi = s => {
-    const m = new Map();
-    for (const v of programma) if (v.settimana === s) {
-      if (!m.has(v.giorno)) m.set(v.giorno, { giorno: v.giorno, nome: v.nomeGiorno, voci: [] });
-      m.get(v.giorno).voci.push(v);
-    }
-    return [...m.values()].sort((a, b) => a.giorno - b.giorno);
-  };
-  // la prima settimana con un giorno non finito, altrimenti l'ultima; poi il primo giorno non finito
-  let settimana = settimane[settimane.length - 1];
-  for (const s of settimane) if (giorniDi(s).some(g => !g.voci.every(voceChiusa))) { settimana = s; break; }
-  const giorni = giorniDi(settimana);
-  const g = giorni.find(x => !x.voci.every(voceChiusa)) || giorni[giorni.length - 1];
-  const nomi = new Map(d.esercizi.map(e => [e.id, e.nome]));
-  const voci = g.voci.sort((a, b) => a.ordine - b.ordine).map(v => ({
-    id: v.id,
-    nome: nomi.get(v.esercizioId) || 'Esercizio',
-    dettaglio: descriviVoce(v),
-    fatta: voceChiusa(v),
-    saltato: !!v.saltato
-  }));
-  return { settimana, giorno: g.giorno, nomeGiorno: g.nome || `Giorno ${g.giorno}`, voci, completo: voci.every(v => v.fatta) };
+  if (!settimane.length) return null;
+  const aperta = settimane.includes(quale) ? quale : settimane.find(s => perGiorno(programma, s).some(g => !g.completo)) ?? settimane[settimane.length - 1];
+  return { settimana: aperta, settimane, giorni: perGiorno(programma, aperta) };
+}
+
+// Il giorno di oggi: quello iniziato oggi (anche se finito: così resta lì fino a domani), altrimenti il primo non finito.
+// fissato = { settimana, giorno } sceglie un giorno preciso.
+export function allenamentoDiOggi(d, oggi = new Date(), fissato = null) {
+  const sett = settimanaAllenamento(d);
+  if (!sett) return null;
+  const programma = d.programma.filter(v => v && Array.isArray(v.serie));
+  const diOggi = fissato || (d.sessioni || []).filter(x => x && chiaveGiorno(new Date(x.inizio)) === chiaveGiorno(oggi)).sort((a, b) => b.inizio - a.inizio)[0];
+  let settimana = sett.settimana, g = null;
+  if (diOggi && (g = perGiorno(programma, diOggi.settimana).find(x => x.giorno === diOggi.giorno))) settimana = diOggi.settimana;
+  else g = sett.giorni.find(x => !x.completo) || sett.giorni[sett.giorni.length - 1];
+  const nomi = new Map(d.esercizi.map(e => [e.id, e]));
+  const voci = g.voci.map(v => {
+    const e = nomi.get(v.esercizioId) || {};
+    // l'ultima volta che l'hai fatto, per confrontare le ripetizioni
+    const prima = programma.filter(x => x.esercizioId === v.esercizioId && primaDi(x, v) < 0 && x.serie.some(s => s.fatta && (s.rip ?? null) !== null)).sort(primaDi).pop() || null;
+    return {
+      id: v.id, nome: e.nome || 'Esercizio', regolazione: e.regolazione || '', dettaglio: descriviVoce(v),
+      fatta: voceChiusa(v), saltato: !!v.saltato, serie: v.serie, notaCoach: v.notaCoach || '', nota: v.notaAtleta || '',
+      prima: prima ? prima.serie.map(s => (s.fatta ? { kg: s.kg, rip: s.rip } : null)) : []
+    };
+  });
+  const sessione = (d.sessioni || []).find(x => x.settimana === settimana && x.giorno === g.giorno) || null;
+  return { settimana, giorno: g.giorno, nomeGiorno: g.nome, voci, sessione, completo: voci.every(v => v.fatta) };
 }
 
 /* ---------- Le mie finanze ---------- */
 const NEUTRE = { uscita: ['giroconti', 'investimenti'], entrata: ['giroconti', 'vendita titoli'] };
-export function soldiDelMese(d, oggi) {
+// oggi = un giorno qualunque del mese da mostrare; quante = categorie da elencare prima di "Altro"
+export function soldiDelMese(d, oggi, quante = 3) {
   if (!d) return null;
   const mese = chiaveGiorno(oggi).slice(0, 7);
   const cats = { uscita: d.expenseCategories || [], entrata: d.incomeCategories || [] };
@@ -126,8 +165,8 @@ export function soldiDelMese(d, oggi) {
   }
   const colore = nome => (cats.uscita.find(c => c.name === nome) || {}).color || null;
   const ordinate = [...perCat.entries()].sort((a, b) => b[1] - a[1]);
-  const prime = ordinate.slice(0, 3).map(([nome, tot]) => ({ nome, tot, colore: colore(nome) }));
-  const resto = ordinate.slice(3).reduce((s, [, t]) => s + t, 0);
+  const prime = ordinate.slice(0, quante).map(([nome, tot]) => ({ nome, tot, colore: colore(nome) }));
+  const resto = ordinate.slice(quante).reduce((s, [, t]) => s + t, 0);
   if (resto > 0) prime.push({ nome: 'Altro', tot: resto, colore: null, altro: true });
   const fra14 = chiaveGiorno(piuGiorni(oggi, 14)), oggiK = chiaveGiorno(oggi);
   const scadenze = (d.upcoming || [])

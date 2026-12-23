@@ -11,14 +11,33 @@ const FILE = [
   './icon-192.png',
   './icon-512.png',
   './js/app.js',
-  './js/fonti.js',
-  './js/modello.js',
-  './js/routine.js',
-  './js/esempio.js',
+  './js/archivio.js',
+  './js/azioni.js',
   './js/calendario.js',
-  './js/sincro/google.js',
+  './js/esempio.js',
+  './js/fonti.js',
+  './js/formato.js',
+  './js/modello.js',
+  './js/notifiche-abitudini.js',
+  './js/nucleo.js',
+  './js/routine.js',
   './js/sincro/drive.js',
+  './js/sincro/google.js',
   './js/sincro/registro.js',
+  './js/sincro/sincro.js',
+  './js/spesa.js',
+  './js/stato.js',
+  './js/studio.js',
+  './js/suoni.js',
+  './js/timer.js',
+  './js/viste/allenamento.js',
+  './js/viste/calendario.js',
+  './js/viste/oggi.js',
+  './js/viste/pasti.js',
+  './js/viste/quaderno.js',
+  './js/viste/routine.js',
+  './js/viste/soldi.js',
+  './js/viste/studio.js',
   './vendor/anime.umd.min.js',
   './fonts/fraunces-latin-600.woff2',
   './fonts/plus-jakarta-sans-latin-variabile.woff2'
@@ -39,4 +58,12 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
   );
+});
+// tocco sulla notifica del timer: torna sulla sezione Studio
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => {
+    const c = l.find(x => new URL(x.url).pathname.startsWith(new URL('./', location).pathname));
+    return c ? c.focus() : self.clients.openWindow(new URL('./', location).href + '#studio');
+  }));
 });

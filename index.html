@@ -55,26 +55,25 @@
       <div class="schede-riga" id="schede">
         <button data-vista="oggi" aria-current="page">Oggi</button>
         <button data-vista="calendario">Calendario</button>
+        <button data-vista="studio">Studio</button>
         <button data-vista="pasti">Spesa e pasti</button>
         <button data-vista="routine">Routine</button>
         <button data-vista="allenamento">Allenamento</button>
         <button data-vista="quaderno">Quaderno</button>
         <button data-vista="soldi">Soldi</button>
-        <button data-vista="timer">Timer</button>
       </div>
       <div class="schede-riga schede-attiva" id="schede-attiva" aria-hidden="true"></div>
     </nav>
 
     <div class="spazio"></div>
 
-    <button class="chip vetro" id="timer" aria-label="Avvia concentrazione di 25 minuti">
-      <span class="tasto">
+    <div class="chip vetro">
+      <button class="tasto" id="timer" aria-label="Avvia il timer di studio">
         <svg class="giro" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12.5" fill="none" stroke="var(--traccia)" stroke-width="2"/><circle id="timer-arco" cx="14" cy="14" r="12.5" fill="none" stroke="var(--attivo)" stroke-width="2" stroke-linecap="round" stroke-dasharray="78.54" stroke-dashoffset="78.54"/></svg>
         <svg class="icona" id="timer-icona" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>
-      </span>
-      <span class="etichetta-chip">Focus</span>
-      <span id="timer-tempo">25:00</span>
-    </button>
+      </button>
+      <button class="chip-testo" data-vai="studio" aria-label="Vai allo studio"><span class="etichetta-chip">Studio</span><span id="timer-tempo">25:00</span></button>
+    </div>
 
     <div class="selettore vetro" role="group" aria-label="Stile">
       <span class="cursore" id="cursore-stile"></span>
@@ -114,8 +113,12 @@
           <section class="carta vetro" data-entra data-area="impegni" id="carta-impegni"></section>
           <section class="carta vetro" data-entra data-area="routine" id="carta-routine"></section>
         </div>
-        <section class="carta vetro c7" data-entra id="carta-soldi"></section>
-        <section class="carta vetro c5" data-entra id="carta-libro"></section>
+        <section class="carta vetro c4" data-entra id="carta-studio"></section>
+        <section class="carta vetro c4" data-entra id="carta-soldi"></section>
+        <div class="colonna c4">
+          <section class="carta vetro" data-entra id="carta-pasti"></section>
+          <section class="carta vetro" data-entra id="carta-libro"></section>
+        </div>
       </div>
 
       <footer class="fonti" id="fonti"></footer>
@@ -142,13 +145,13 @@
       </div>
     </section>
 
-    <!-- ================= ALTRE SEZIONI (arrivano nello step 3) ================= -->
-    <section class="vista" id="vista-altro" hidden>
-      <div class="carta vetro in-arrivo">
-        <h2 id="altro-titolo">Calendario</h2>
-        <p>Questa sezione arriva nel prossimo passo.</p>
-      </div>
-    </section>
+    <!-- ================= LE ALTRE SEZIONI: il contenuto lo disegnano i file in js/viste/ ================= -->
+    <section class="vista" id="vista-studio" hidden></section>
+    <section class="vista" id="vista-pasti" hidden></section>
+    <section class="vista" id="vista-routine" hidden></section>
+    <section class="vista" id="vista-allenamento" hidden></section>
+    <section class="vista" id="vista-quaderno" hidden></section>
+    <section class="vista" id="vista-soldi" hidden></section>
   </main>
 </div>
 

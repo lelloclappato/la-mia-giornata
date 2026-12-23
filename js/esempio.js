@@ -33,6 +33,8 @@ export function esempio(oggi = new Date()) {
     { id: 'p2', settimana: 38, giorno: 1, nomeGiorno: 'Petto e tricipiti', ordine: 2, esercizioId: 'e2', serie: serie(3, 8, 10, 24, 3) },
     { id: 'p3', settimana: 38, giorno: 1, nomeGiorno: 'Petto e tricipiti', ordine: 3, esercizioId: 'e3', serie: serie(3, 12, 12, 15, 0) },
     { id: 'p4', settimana: 38, giorno: 1, nomeGiorno: 'Petto e tricipiti', ordine: 4, esercizioId: 'e4', serie: serie(3, 10, 10, 25, 0) },
+    { id: 'v1', settimana: 37, giorno: 1, nomeGiorno: 'Petto e tricipiti', ordine: 1, esercizioId: 'e1', serie: serie(4, 8, 8, 67.5, 4) },
+    { id: 'v2', settimana: 37, giorno: 1, nomeGiorno: 'Petto e tricipiti', ordine: 2, esercizioId: 'e3', serie: serie(3, 12, 12, 12.5, 3) },
     { id: 'p5', settimana: 38, giorno: 2, nomeGiorno: 'Schiena e bicipiti', ordine: 1, esercizioId: 'e1', serie: serie(3, 8, 8, 60, 0) }
   ];
 
@@ -67,7 +69,7 @@ export function esempio(oggi = new Date()) {
   return {
     abitudini: { version: 4, habits, logs, journal: {}, settings: {} },
     hexis: { versione: 1, profilo: { nome: 'Gabriele', modalita: 'coach' }, esercizi, programma, checkin: [], sessioni: [], clienti: [] },
-    finanze: { accounts: [], transactions, upcoming, expenseCategories, incomeCategories: [] },
+    finanze: { accounts: [{ id: 1, name: 'Conto corrente', balance: 2840.5 }, { id: 2, name: 'Contanti', balance: 65, startBalance: 65 }], goal: { label: 'Fondo emergenza', target: 5000, current: 2200 }, transactions, upcoming, expenseCategories, incomeCategories: [{ id: 'i1', name: 'Stipendio', color: '#5b8c6e', neutral: false }] },
     libri: { version: 1, libri, parole, letture: [{ id: 's1', libroId: 'l1', giorno: giorno(oggi, -1), minuti: 30 }] }
   };
 }
@@ -90,4 +92,53 @@ export function eventiEsempio(oggi = new Date()) {
     e('j', 9, 19, 0, 120, 'Cena con gli amici'), e('k', 0, 7, 0, 30, 'Sveglia e colazione'),
     e('l', 10, 9, 0, 60, 'Riunione siti'), e('m', 10, 14, 0, 60, 'Call cliente'), e('n', 10, 17, 0, 30, 'Commercialista'), e('o', 10, 19, 0, 60, 'Allenamento')
   ];
+}
+
+// L'archivio della dashboard (vedi archivio.js): routine, studio, spesa, pasti e note di esempio
+export function archivioEsempio(oggi = new Date()) {
+  const k = chiaveGiorno(oggi), ms = n => { const d = new Date(oggi); d.setDate(d.getDate() + n); return d; };
+  const passi = nomi => nomi.map(nome => ({ id: nome.toLowerCase().replace(/ /g, '-'), nome }));
+  const tutti = [0, 1, 2, 3, 4, 5, 6];
+  const routine = [
+    { id: 'mattina', nome: 'Mattina', ora: '07:15', giorni: tutti, passi: passi(['Viso', 'Denti', 'Integratori']), ordine: 0 },
+    { id: 'sera', nome: 'Sera', ora: '23:00', giorni: tutti, passi: passi(['Viso', 'Denti', 'Prepara lo zaino']), ordine: 1 }
+  ];
+  const di = r => r.passi.map(p => `${r.id}/${p.id}`), fatte = { [k]: di(routine[0]) };
+  for (let i = 1; i <= 9; i++) fatte[giorno(oggi, -i)] = [...di(routine[0]), ...(i % 5 ? di(routine[1]) : ['sera/denti'])];
+  const materie = [{ id: 'm1', nome: 'Inglese', colore: '#6c7fb8' }, { id: 'm2', nome: 'Marketing', colore: '#d08a4a' }, { id: 'm3', nome: 'Pianoforte', colore: '#4f9a94' }];
+  const sessioni = [];
+  for (let i = 0; i < 80; i++) {
+    if (i % 6 === 5) continue;
+    for (let j = 0; j < 1 + (i * 7) % 4; j++) {
+      const g = ms(-i); g.setHours(9 + j * 2, (i * 13) % 60, 0, 0);
+      sessioni.push({ id: `s${i}-${j}`, giorno: chiaveGiorno(g), inizio: g.getTime(), fine: g.getTime() + 25 * 60000, minuti: 25 + ((i + j) % 3) * 10, materiaId: ['m1', 'm2', 'm3'][(i + j) % 3], compitoId: i === 0 ? 'c1' : '', tipo: 'pomodoro', intera: true, nota: j === 1 && i < 3 ? 'Da rivedere gli ultimi esercizi' : '' });
+    }
+  }
+  return {
+    versione: 2, routine, fatte, materie, sessioni,
+    studio: { obiettivo: 120 },
+    compiti: [
+      { id: 'c1', testo: 'Esercizi sul present perfect', materiaId: 'm1', scadenza: k, stima: 2, fatto: null, creato: 1 },
+      { id: 'c2', testo: 'Capitolo 4: posizionamento', materiaId: 'm2', scadenza: giorno(oggi, 2), stima: 3, fatto: null, creato: 2 },
+      { id: 'c3', testo: 'Ripassare i vocaboli della settimana', materiaId: 'm1', scadenza: '', stima: 0, fatto: k, creato: 3 }
+    ],
+    esami: [{ id: 'x1', nome: 'Certificazione B2', data: giorno(oggi, 24), materiaId: 'm1' }, { id: 'x2', nome: 'Verifica di marketing', data: giorno(oggi, 9), materiaId: 'm2' }],
+    carte: [
+      { id: 'f1', materiaId: 'm1', fronte: 'Come si dice “rimandare”?', retro: 'to put off, to postpone', livello: 0, prossima: k, ripassi: 0 },
+      { id: 'f2', materiaId: 'm2', fronte: 'Cosa sono le 4 P?', retro: 'Prodotto, prezzo, punto vendita, promozione', livello: 2, prossima: k, ripassi: 2 },
+      { id: 'f3', materiaId: 'm1', fronte: 'Passato di “to seek”', retro: 'sought', livello: 3, prossima: giorno(oggi, 4), ripassi: 3 }
+    ],
+    pensieri: [{ id: 't1', testo: 'Rispondere alla mail del corso', creato: 1 }],
+    spesa: ['Latte', 'Pane integrale', 'Petto di pollo', 'Banane', 'Riso basmati', 'Detersivo piatti'].map((testo, i) => ({ id: `q${i}`, testo, preso: i === 1, creato: i })),
+    abituali: { uova: { testo: 'Uova', volte: 6 }, latte: { testo: 'Latte', volte: 5 }, 'yogurt greco': { testo: 'Yogurt greco', volte: 4 }, tonno: { testo: 'Tonno', volte: 2 } },
+    pasti: {
+      [k]: { colazione: 'Yogurt greco e avena', pranzo: 'Pollo e riso' },
+      [giorno(oggi, 1)]: { pranzo: 'Pasta al tonno', cena: 'Uova e verdure' },
+      [giorno(oggi, -7)]: { colazione: 'Pane e uova', pranzo: 'Riso e ceci', cena: 'Salmone' }
+    },
+    note: [
+      { id: 'n1', titolo: 'Idee per i siti', testo: 'Una pagina sola per i ristoranti.\nMenu leggibile dal telefono, prenotazione con un tocco.', fissata: true, creata: 1, modificata: Date.now() - 3600000 },
+      { id: 'n2', titolo: 'Libri da cercare', testo: 'Le città invisibili\nIl deserto dei tartari', fissata: false, creata: 2, modificata: Date.now() - 90000000 }
+    ]
+  };
 }

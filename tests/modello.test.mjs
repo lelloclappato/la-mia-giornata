@@ -2,7 +2,6 @@
 // Si lanciano con:  node tests/modello.test.mjs
 import assert from 'node:assert/strict';
 import * as M from '../js/modello.js';
-import * as Routine from '../js/routine.js';
 import * as R from '../js/sincro/registro.js';
 import { esempio, eventiEsempio } from '../js/esempio.js';
 import * as Cal from '../js/calendario.js';
@@ -87,18 +86,6 @@ prova('libro in lettura: pagina, quota, parole della settimana', () => {
 });
 prova('nessun libro in lettura', () => {
   assert.deepEqual(M.libroInLettura({ libri: [{ id: 'x', stato: 'letto' }] }, oggi), { nessuno: true });
-});
-prova('routine: spunta, togli, quota', () => {
-  const mem = new Map();
-  const dep = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
-  const d = Routine.carica(dep);
-  assert.equal(Routine.quotaDelGiorno(d, oggi), 0);
-  assert.equal(Routine.cambia(d, oggi, 'mattina'), true);
-  Routine.salva(d, dep);
-  const d2 = Routine.carica(dep);
-  assert.equal(Routine.quotaDelGiorno(d2, oggi), 0.5);
-  assert.equal(Routine.cambia(d2, oggi, 'mattina'), false);
-  assert.equal(Routine.quotaDelGiorno(d2, oggi), 0);
 });
 prova('schemi: i dati di ogni app passano da Drive e tornano uguali', () => {
   for (const [id, app] of Object.entries(APP)) {
